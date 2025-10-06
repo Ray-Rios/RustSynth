@@ -1,0 +1,71 @@
+[package]
+name = "rust-audio-synth"
+version = "0.1.0"
+edition = "2021"
+authors = ["Your Name <your.email@example.com>"]
+description = "Advanced Audio Synthesizer and Music Production Software"
+license = "MIT"
+
+[[bin]]
+name = "rust-audio-synth"
+path = "src/main.rs"
+
+[[bin]]
+name = "diagnostic"
+path = "src/main_diagnostic.rs"
+
+[[bin]]
+name = "simple-test"
+path = "src/simple_test.rs"
+
+[dependencies]
+# Audio processing and synthesis
+cpal = "0.15"          # Cross-platform audio I/O
+hound = "3.5"          # WAV file reading/writing
+
+# MIDI support
+midir = "0.9"          # MIDI I/O
+wmidi = "4.0"          # MIDI message parsing
+
+# GUI framework
+eframe = "0.29"        # egui framework for cross-platform GUI
+egui = "0.29"
+egui_extras = "0.29"
+egui_plot = "0.29"
+
+# Serialization and configuration
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+toml = "0.8"
+
+# Concurrency and threading
+crossbeam = "0.8"
+parking_lot = "0.12"
+
+# Math and utilities
+rustfft = "6.2"
+
+# Error handling
+anyhow = "1.0"
+
+# Logging
+log = "0.4"
+env_logger = "0.11"
+
+# File system operations
+directories = "5.0"
+
+# Windows-specific dependencies
+[target.'cfg(windows)'.dependencies]
+winapi = { version = "0.3", features = ["consoleapi", "wincon", "libloaderapi", "fileapi", "winnt", "handleapi", "processenv", "winbase"] }
+
+[build-dependencies]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+
+[profile.dev]
+opt-level = 1

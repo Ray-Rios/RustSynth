@@ -1,0 +1,41 @@
+# Rust Audio Synthesizer Development Environment
+
+# Development files
+/target/
+**/*.rs.bk
+Cargo.lock
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Build artifacts
+/dist/
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Configuration files (keep template)
+config.toml
+
+# Docker volumes
+.docker/
+
+# Audio files (if any are generated during testing)
+*.wav
+*.flac
+*.mp3
+
+# Log files
+*.log
+
+# Temporary files
+tmp/
+temp/

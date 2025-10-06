@@ -1,0 +1,17 @@
+[package]
+name = "minimal-test"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "minimal-test"
+path = "minimal_test.rs"
+
+[dependencies]
+
+[target.'cfg(windows)'.dependencies]
+winapi = { version = "0.3", features = ["libloaderapi", "fileapi", "winnt", "handleapi", "processenv", "winbase"] }
+
+[profile.release]
+opt-level = 3
+panic = "abort"

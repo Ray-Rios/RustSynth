@@ -1,0 +1,106 @@
+version: '3.8'
+
+services:
+  rust-synth-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: development
+    container_name: rust-synth-dev
+    volumes:
+      - .:/app
+      - rust_cargo_cache:/usr/local/cargo/registry
+      - rust_target_cache:/app/target
+    working_dir: /app
+    environment:
+      - RUST_LOG=debug
+      - CARGO_TARGET_DIR=/app/target
+    # Port for potential web interface or debugging
+    ports:
+      - "8080:8080"
+    stdin_open: true
+    tty: true
+    # For audio device access (if running on Linux host)
+    devices:
+      - /dev/snd:/dev/snd
+    # Add capabilities for audio
+    cap_add:
+      - SYS_PTRACE
+    security_opt:
+      - seccomp:unconfined
+
+  # Builder service for creating Windows executable
+  rust-synth-builder:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: builder
+    container_name: rust-synth-builder
+    volumes:
+      - .:/app
+      - rust_cargo_cache:/usr/local/cargo/registry
+      - rust_target_cache:/app/target
+      - ./dist:/app/dist
+    working_dir: /app
+    environment:
+      - CARGO_TARGET_DIR=/app/target
+    command: >
+      bash -c "
+        echo 'Building Windows executable...' &&
+        cargo build --release --target x86_64-pc-windows-gnu &&
+        mkdir -p /app/dist &&
+        cp /app/target/x86_64-pc-windows-gnu/release/*.exe /app/dist/ 2>/dev/null || true &&
+        echo 'Build complete. Executable available in ./dist/'
+      "
+
+  # Diagnostic builder service
+  diagnostic-builder:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: builder
+    container_name: diagnostic-builder
+    volumes:
+      - .:/app
+      - rust_cargo_cache:/usr/local/cargo/registry
+      - rust_target_cache:/app/target
+      - ./dist:/app/dist
+    working_dir: /app
+    environment:
+      - CARGO_TARGET_DIR=/app/target
+    command: >
+      bash -c "
+        echo 'Building diagnostic Windows executable...' &&
+        cargo build --release --target x86_64-pc-windows-gnu --bin diagnostic &&
+        mkdir -p /app/dist &&
+        cp /app/target/x86_64-pc-windows-gnu/release/diagnostic.exe /app/dist/ 2>/dev/null || true &&
+        echo 'Diagnostic build complete. Executable available in ./dist/'
+      "
+
+  # Simple test builder service  
+  simple-test-builder:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: builder
+    container_name: simple-test-builder
+    volumes:
+      - .:/app
+      - rust_cargo_cache:/usr/local/cargo/registry
+      - rust_target_cache:/app/target
+      - ./dist:/app/dist
+    working_dir: /app
+    environment:
+      - CARGO_TARGET_DIR=/app/target
+    command: >
+      bash -c "
+        echo 'Building simple test Windows executable...' &&
+        cargo build --release --target x86_64-pc-windows-gnu --bin simple-test &&
+        mkdir -p /app/dist &&
+        cp /app/target/x86_64-pc-windows-gnu/release/simple-test.exe /app/dist/ 2>/dev/null || true &&
+        echo 'Simple test build complete. Executable available in ./dist/'
+      "
+
+volumes:
+  rust_cargo_cache:
+  rust_target_cache:
